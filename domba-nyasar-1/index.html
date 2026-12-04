@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Domba Nyasar #1 · CodaQuiz</title>
+<link rel="preconnect" href="https://sjdnsotagpulopfzfvvf.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -521,7 +522,8 @@ function render(){
 window.addEventListener("hashchange",function(){render();window.scrollTo(0,0);});
 var hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(function(){return JSON.parse(JSON.stringify(st));});
-function start(d){if(d&&d.screen&&d.flags){st=Object.assign(fresh(""),d);}render();}
+function start(d){if(d&&d.screen&&d.flags){st=Object.assign(fresh(""),d);}render();
+  rpc("quiz_key",{p_quiz:QUIZ_NAME,p_q:-1}).catch(function(){});}
 if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
 })();
 </script>
