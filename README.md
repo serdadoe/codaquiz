@@ -1,14 +1,14 @@
 # CodaQuiz
 
-Short quizzes for practicing how to check AI answers. The quizzes are in Indonesian.
+Short quizzes for practicing how to check AI responses. The quizzes are in Indonesian.
 
 Live site: https://serdadoe.github.io/codaquiz/
 
 ## How it works
 
-Each question shows an instruction and an AI answer that has mistakes in it. You tap the parts you think are wrong, write a short reason if you want, and check your answer.
+Each question shows a prompt and an AI response that has mistakes in it. You tap the parts you think are wrong, write a reason (at least 10 characters), and check your answer. The reason stays in your browser. After you check, it is shown next to a sample reason.
 
-The mistakes fall into five types: fact, criteria, instruction, calculation, and source.
+The mistakes fall into five types: fact, criteria, prompt constraints, calculation, and source.
 
 Your score is the number of mistakes you found minus the number of wrong taps, never below 0. Ties are ranked by time. Each quiz has its own leaderboard.
 
