@@ -61,7 +61,7 @@ h1{font-size:clamp(38px,10vw,56px);font-weight:800;letter-spacing:-.02em}
 (function(){
 "use strict";
 /* Daftar kuis. Tambah kuis baru di baris paling bawah.
-   slug = nama file tanpa .html, date = tanggal terbit (TTTT-BB-HH), soal = jumlah soal.
+   slug = nama folder kuis (alamatnya /slug/), date = tanggal terbit (TTTT-BB-HH), soal = jumlah soal.
    Tag NEW otomatis dipasang di kuis dengan tanggal terbaru; kalau tanggalnya sama, yang paling bawah. */
 var QUIZZES=[
   {slug:"domba-nyasar-1", title:"Domba Nyasar #1", date:"2026-12-04", soal:3},
@@ -86,8 +86,8 @@ order.forEach(function(i){
     h("div",{class:"qtop"},h("h2",{class:"qtitle",text:q.title}),isNew?h("span",{class:"tag",text:"NEW"}):null),
     h("p",{class:"meta",text:"Terbit "+tgl(q.date)+" · "+q.soal+" soal"}),
     h("div",{class:"acts"},
-      h("a",{class:"btn",href:q.slug+".html"},"Mulai kuis"),
-      h("a",{class:"btn ghost",href:q.slug+".html#papan-skor"},"Papan skor"))));
+      h("a",{class:"btn",href:q.slug+"/"},"Mulai kuis"),
+      h("a",{class:"btn ghost",href:q.slug+"/#papan-skor"},"Papan skor"))));
 });
 })();
 </script>
