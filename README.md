@@ -8,7 +8,9 @@ Live site: https://serdadoe.github.io/codaquiz/
 
 Each question shows a prompt and an AI response that has mistakes in it. You tap the parts you think are wrong, write a reason (at least 10 characters), and check your answer. The reason stays in your browser. After you check, it is shown next to a sample reason.
 
-The mistakes fall into five types: fact, criteria, prompt constraints, calculation, and source.
+The mistakes fall into five types: Fakta (fact), Kriteria (criteria), Aturan prompt (prompt rules), Hitungan (calculation), and Sumber (source).
+
+The result screen shows your score and a short verdict, then details (time, mistakes found, wrong taps, mistakes missed), then your results by mistake type. Tap a type to see what it means, an example, and how to check for it.
 
 Your score is the number of mistakes you found minus the number of wrong taps, never below 0. Ties are ranked by time. Each quiz has its own leaderboard.
 
