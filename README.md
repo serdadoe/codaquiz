@@ -14,10 +14,17 @@ The result screen shows your score and a short verdict, then details (time, mist
 
 Your score is the number of mistakes you found minus the number of wrong taps, never below 0. Ties are ranked by time. Each quiz has its own leaderboard.
 
+## A vs B quizzes
+
+Each question shows a prompt and two AI responses. You pick the better one, pick the main reason the other one loses (one of the five mistake types), and write a reason. You get 1 point for the right response and 1 more if the main reason is also right, so 2 points per question. After you check, the losing response's problem is marked in red.
+
+A vs B quizzes use their own key table, results table and functions (`ab_key`, `ab_submit`). The SQL is in `sql/a-vs-b-1.sql`; run it once in the Supabase SQL editor before the quiz goes live.
+
 ## Quizzes
 
 - [Domba Nyasar #1](https://serdadoe.github.io/codaquiz/domba-nyasar-1/): 3 questions
 - [Domba Nyasar #2](https://serdadoe.github.io/codaquiz/domba-nyasar-2/): 5 questions
+- [A vs B #1](https://serdadoe.github.io/codaquiz/a-vs-b-1/): 5 questions (1 easy, 2 medium, 2 hard), live 15 December 2026
 
 The home page lists every quiz, newest first, and marks the latest one NEW.
 
