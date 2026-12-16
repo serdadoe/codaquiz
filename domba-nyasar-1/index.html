@@ -227,10 +227,16 @@ legend{font:600 17px/1.2 var(--raj);color:var(--ink2)}
 .tag{background:var(--lavsoft);color:var(--blue)}
 .foot{color:var(--ink2)}
 a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
-.themebtn{font:600 13px/1 var(--body);min-height:44px;min-width:56px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--ink);cursor:pointer;margin-left:auto}
-.prog+.themebtn{margin-left:0}
-.themebtn:hover{background:var(--infobg)}
-.themebtn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.themeseg{margin-left:auto;display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line2);border-radius:8px}
+@media (min-width:521px){.prog+.themeseg{margin-left:0}}
+.themeseg button{width:40px;height:40px;border:0;border-radius:6px;background:transparent;color:var(--ink2);display:grid;place-items:center;cursor:pointer;padding:0}
+.themeseg button:hover{background:var(--infobg)}
+.themeseg button[aria-pressed=true]{background:var(--lavsoft);color:var(--blue)}
+.themeseg button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.themeseg svg{width:20px;height:20px}
+@media (max-width:520px){.bar-in{flex-wrap:wrap}.prog{order:3;flex:1 0 100%;display:flex;justify-content:space-between;align-items:center;margin:0;text-align:left}.prog .dots{margin-top:0}}
+.btn.back{width:auto;min-height:44px;padding:0 16px;margin-top:16px}
+.review{margin-top:10px;padding:10px 14px;border-radius:8px;background:var(--lavsoft);color:var(--blue);font-weight:600}
 [data-theme=light]{color-scheme:light}[data-theme=dark]{color-scheme:dark}
 
 </style>
@@ -318,26 +324,29 @@ function totals(){
 }
 
 function themeBtn(){
-  var M=["auto","light","dark"],L={auto:"Auto",light:"Terang",dark:"Gelap"},cur="auto";
-  try{cur=localStorage.getItem("cq-theme")||"auto";}catch(e){}
-  if(M.indexOf(cur)<0)cur="auto";
-  var b=document.createElement("button");b.type="button";b.className="themebtn";
-  function paint(){b.textContent=L[cur];b.setAttribute("aria-label","Tema: "+L[cur]+". Ketuk untuk ganti.");}
-  b.addEventListener("click",function(){
-    cur=M[(M.indexOf(cur)+1)%3];
-    try{if(cur==="auto")localStorage.removeItem("cq-theme");else localStorage.setItem("cq-theme",cur);}catch(e){}
-    if(cur==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",cur);
-    paint();
-  });
-  paint();return b;
+  var SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  var MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  function eff(){var t=document.documentElement.getAttribute("data-theme");if(t==="light"||t==="dark")return t;return window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}
+  var g=document.createElement("div");g.className="themeseg";g.setAttribute("role","group");g.setAttribute("aria-label","Tema");
+  function mk(v,label,svg){
+    var b=document.createElement("button");b.type="button";b.setAttribute("aria-label",label);b.title=label;b.dataset.v=v;b.innerHTML=svg;
+    b.addEventListener("click",function(){
+      try{localStorage.setItem("cq-theme",v);}catch(e){}
+      document.documentElement.setAttribute("data-theme",v);paint();
+    });
+    return b;
+  }
+  g.appendChild(mk("light","Tema terang",SUN));g.appendChild(mk("dark","Tema gelap",MOON));
+  function paint(){var e=eff();Array.prototype.forEach.call(g.children,function(b){b.setAttribute("aria-pressed",String(b.dataset.v===e));});}
+  paint();return g;
 }
 function topBar(noProg){
-  var dots=h("div",{class:"dots","aria-hidden":"true"});
-  Q.forEach(function(_,i){dots.append(h("i",{class:i<st.qi||(i===st.qi&&st.checked[i])?"done":(i===st.qi?"now":"")}));});
+  var ci=st.rv!=null?st.rv:st.qi;var dots=h("div",{class:"dots","aria-hidden":"true"});
+  Q.forEach(function(_,i){dots.append(h("i",{class:i<ci||(i===ci&&st.checked[i])?"done":(i===ci?"now":"")}));});
   return h("div",{class:"bar"},h("div",{class:"bar-in"},
     h("img",{src:MARK,alt:"",width:"36",height:"36"}),
     h("div",{class:"brand"},"CodaQuiz",h("small",null,QUIZ_TITLE)),
-    st.screen==="quiz"&&!noProg?h("div",{class:"prog"},h("span",null,"Soal "+(st.qi+1)+" dari "+Q.length+" \u00B7 ",h("b",{id:"clock",class:"clock","aria-hidden":"true",text:fmt(totalMs())})),dots):null,themeBtn()));
+    st.screen==="quiz"&&!noProg?h("div",{class:"prog"},h("span",null,"Soal "+(ci+1)+" dari "+Q.length+" \u00B7 ",h("b",{id:"clock",class:"clock","aria-hidden":"true",text:fmt(totalMs())})),dots):null,themeBtn()));
 }
 
 var QUIZ_NAME="Domba_Nyasar_1";
@@ -526,7 +535,7 @@ function doCheck(i){
   });
 }
 function renderQuiz(){
-  var i=st.qi,q=Q[i],done=isDone(i);
+  var rev=st.rv!=null,i=rev?st.rv:st.qi,q=Q[i],done=isDone(i);
   if(!done)ensureTimer(i);
   var ans=h("div",{class:"card answer"+(done?" locked":"")},h("p",{class:"lab"},"Respon AI"));
   var wrapSegs=h("div",null);
@@ -537,6 +546,8 @@ function renderQuiz(){
   ans.append(wrapSegs);
   if(!done)ans.append(h("p",{class:"hint"},"Ketuk bagian yang menurutmu salah. Ketuk lagi untuk membatalkan."));
   var parts=[
+    (i>0)?h("button",{class:"btn ghost back",type:"button",disabled:st.checking,onclick:function(){if(!rev){saveReason();stopTimer(st.qi);st.rv=st.qi-1;}else st.rv=i-1;render();window.scrollTo(0,0);}},"\u2190 Soal sebelumnya"):null,
+    rev?h("p",{class:"review",role:"status",text:"Mode tinjau, hanya untuk dilihat. Waktu soal "+(st.qi+1)+" dijeda."}):null,
     h("div",{class:"qhead"},h("p",{class:"eyebrow"},"Soal "+(i+1)),h("h2",null,q.title)),
     h("div",{class:"stack"},
       h("div",{class:"card"},h("p",{class:"lab"},"Prompt"),h("p",{class:"instr",text:q.instruction})),
@@ -554,8 +565,8 @@ function renderQuiz(){
     parts.push(feedback(i));
     var last=i===Q.length-1;
     parts.push(h("div",{class:"actions"},h("button",{class:"btn wide",type:"button",onclick:function(){
-      if(last){st.screen="result";submitResult();}else{st.qi=i+1;}
-      render();window.scrollTo(0,0);}},last?"Lihat hasil akhir":"Soal berikutnya")));
+      if(rev){st.rv=(i+1===st.qi)?null:i+1;}else if(last){st.screen="result";submitResult();}else{st.qi=i+1;}
+      render();window.scrollTo(0,0);}},rev?(i+1===st.qi?"Kembali ke soal "+(st.qi+1):"Soal berikutnya"):last?"Lihat hasil akhir":"Soal berikutnya")));
   }
   return h("div",null,topBar(),h("div",{class:"wrap"},parts,h("p",{class:"foot"},"CodaLabs · Indonesia AI Expert Hub")));
 }
