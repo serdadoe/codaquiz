@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem("cq-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A vs B #1 · CodaQuiz</title>
 <link rel="preconnect" href="https://sjdnsotagpulopfzfvvf.supabase.co" crossorigin>
@@ -167,12 +168,18 @@ legend{font-weight:600;font-size:15px;padding:0;margin-bottom:8px}
 .opt:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
 .opt small{display:block;font-weight:400;font-size:13px;color:var(--ink2)}
 .opts.two .opt{justify-content:center;font-size:18px}
-@media (prefers-color-scheme:dark){:root{
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
   --ink:#E9EAEC; --ink2:#B1B4BA; --paper:#161718; --card:#1F2022; --raised:#292A2D; --line:#37393D; --line2:#878A91;
   --solid:#AEBBF5; --onsolid:#131B3A; --blue:#BBC1FF; --lavsoft:rgba(174,187,245,.17);
   --mark:#BBC1FF; --markbg:rgba(174,187,245,.17);
   --ok:#5FDCB9; --okbg:rgba(95,220,185,.12); --warn:#F5C583; --warnbg:rgba(245,197,131,.12); --info:#B1B4BA; --infobg:#292A2D;
 }}
+:root[data-theme=dark]{
+  --ink:#E9EAEC; --ink2:#B1B4BA; --paper:#161718; --card:#1F2022; --raised:#292A2D; --line:#37393D; --line2:#878A91;
+  --solid:#AEBBF5; --onsolid:#131B3A; --blue:#BBC1FF; --lavsoft:rgba(174,187,245,.17);
+  --mark:#BBC1FF; --markbg:rgba(174,187,245,.17);
+  --ok:#5FDCB9; --okbg:rgba(95,220,185,.12); --warn:#F5C583; --warnbg:rgba(245,197,131,.12); --info:#B1B4BA; --infobg:#292A2D;
+}
 /* Codavibe Jobs colour master: overrides */
 html,body{background:var(--paper);color:var(--ink)}
 body{font:400 15px/24px var(--body)}
@@ -240,6 +247,13 @@ legend{font:600 17px/1.2 var(--raj);color:var(--ink2)}
 .qtitle{font-size:22px;font-weight:600;letter-spacing:0}
 .tag{background:var(--lavsoft);color:var(--blue)}
 .foot{color:var(--ink2)}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.themebtn{font:600 13px/1 var(--body);min-height:44px;min-width:56px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--ink);cursor:pointer;margin-left:auto}
+.prog+.themebtn{margin-left:0}
+.themebtn:hover{background:var(--infobg)}
+.themebtn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[data-theme=light]{color-scheme:light}[data-theme=dark]{color-scheme:dark}
+
 </style>
 </head>
 <body>
@@ -347,13 +361,27 @@ function totals(){
   return t;
 }
 
+function themeBtn(){
+  var M=["auto","light","dark"],L={auto:"Auto",light:"Terang",dark:"Gelap"},cur="auto";
+  try{cur=localStorage.getItem("cq-theme")||"auto";}catch(e){}
+  if(M.indexOf(cur)<0)cur="auto";
+  var b=document.createElement("button");b.type="button";b.className="themebtn";
+  function paint(){b.textContent=L[cur];b.setAttribute("aria-label","Tema: "+L[cur]+". Ketuk untuk ganti.");}
+  b.addEventListener("click",function(){
+    cur=M[(M.indexOf(cur)+1)%3];
+    try{if(cur==="auto")localStorage.removeItem("cq-theme");else localStorage.setItem("cq-theme",cur);}catch(e){}
+    if(cur==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",cur);
+    paint();
+  });
+  paint();return b;
+}
 function topBar(noProg){
   var dots=h("div",{class:"dots","aria-hidden":"true"});
   Q.forEach(function(_,i){dots.append(h("i",{class:i<st.qi||(i===st.qi&&st.checked[i])?"done":(i===st.qi?"now":"")}));});
   return h("div",{class:"bar"},h("div",{class:"bar-in"},
     h("img",{src:MARK,alt:"",width:"36",height:"36"}),
     h("div",{class:"brand"},"CodaQuiz",h("small",null,QUIZ_TITLE)),
-    st.screen==="quiz"&&!noProg?h("div",{class:"prog"},h("span",null,"Soal "+(st.qi+1)+" dari "+Q.length+" · ",h("b",{id:"clock",class:"clock","aria-hidden":"true",text:fmt(totalMs())})),dots):null));
+    st.screen==="quiz"&&!noProg?h("div",{class:"prog"},h("span",null,"Soal "+(st.qi+1)+" dari "+Q.length+" · ",h("b",{id:"clock",class:"clock","aria-hidden":"true",text:fmt(totalMs())})),dots):null,themeBtn()));
 }
 
 var QUIZ_NAME="A_vs_B_1";
@@ -455,7 +483,7 @@ function renderWelcome(){
       h("li",null,h("b",null,"3"),h("span",null,"Tulis alasanmu (wajib, minimal 10 karakter), lalu tekan Cek jawaban.")),
       h("li",null,h("b",null,"4"),h("span",null,"Skor: 1 poin untuk pilihan tepat, +1 kalau alasan utamanya juga tepat. Maksimal "+(Q.length*2)+"."))),
     form,
-    h("p",{class:"note",style:"margin-top:18px"},h("a",{class:"link",href:"#papan-skor"},"Lihat papan skor"),"  · ",h("a",{class:"link",href:"../"},"Semua kuis")),
+    h("div",{class:"actions"},h("a",{class:"btn ghost",href:"#papan-skor"},"Lihat papan skor"),h("a",{class:"btn ghost",href:"../"},"Semua kuis")),
     h("p",{class:"foot"},"CodaLabs · Indonesia AI Expert Hub")));
 }
 
@@ -640,7 +668,7 @@ function renderResult(){
       h("div",{class:"card"},h("p",{class:"lab"},"Per soal"),perQ),
       focus.length?h("div",{class:"improve"},h("h4",null,"Fokus latihan berikutnya"),h("ul",null,focus)):
         h("div",{class:"improve"},h("h4",null,"Yang perlu dipertahankan"),h("p",null,TIP_PERFECT)),
-      subBox,copyMsg,fallback,actions,h("p",{class:"note"},h("a",{class:"link",href:"#papan-skor"},"Lihat papan skor"),"  · ",h("a",{class:"link",href:"../"},"Semua kuis"))),
+      subBox,copyMsg,fallback,actions,h("div",{class:"actions"},h("a",{class:"btn ghost",href:"#papan-skor"},"Lihat papan skor"),h("a",{class:"btn ghost",href:"../"},"Semua kuis"))),
     h("p",{class:"foot"},"Nama, skor, dan waktumu otomatis tercatat di papan skor. Pilihan dan alasan utamamu ikut dikirim untuk dinilai; alasan yang kamu tulis tidak dikirim.")));
 }
 
@@ -668,7 +696,7 @@ function renderBoard(){
           function bad(){st.boardFallback=true;render();var b=document.getElementById("board-copy");if(b){b.focus();b.select();}}
           try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){msg.textContent="Papan skor tersalin. Tempel di grup.";},bad);}else bad();}catch(e){bad();}
         }},"Salin papan skor")),
-      h("p",{class:"note"},h("a",{class:"link",href:"#kuis"},"Kembali ke kuis"),"  · ",h("a",{class:"link",href:"../"},"Semua kuis"))),
+      h("div",{class:"actions"},h("a",{class:"btn ghost",href:"#kuis"},"Kembali ke kuis"),h("a",{class:"btn ghost",href:"../"},"Semua kuis"))),
     h("p",{class:"foot"},"Ini latihan santai: siapa pun bisa memakai nama apa pun, jadi papan skor tidak dijamin anti-curang.")));
 }
 
