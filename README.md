@@ -55,7 +55,7 @@ Keys live in `aa_keys` with the functions `aa_key` and `aa_submit`. Results go i
 - [Domba Nyasar #1](https://serdadoe.github.io/codaquiz/domba-nyasar-1/): 3 questions
 - [Domba Nyasar #2](https://serdadoe.github.io/codaquiz/domba-nyasar-2/): 5 questions
 - [A vs B #1](https://serdadoe.github.io/codaquiz/a-vs-b-1/): 5 questions (1 easy, 2 medium, 2 hard), live 15 December 2026
-- [Asli atau AI? #1](https://serdadoe.github.io/codaquiz/asli-atau-ai-1/): 5 questions (3 easy, 2 medium), live 17 December 2026
+- [Asli atau AI? #1](https://serdadoe.github.io/codaquiz/asli-atau-ai-1/): 5 questions (3 easy, 2 medium), live 18 December 2026
 
 The home page lists every quiz, newest first, and marks the latest one "Baru" (new).
 
