@@ -26,7 +26,7 @@ A vs B quizzes use their own key table, results table and functions (`ab_key`, `
 - [Domba Nyasar #2](https://serdadoe.github.io/codaquiz/domba-nyasar-2/): 5 questions
 - [A vs B #1](https://serdadoe.github.io/codaquiz/a-vs-b-1/): 5 questions (1 easy, 2 medium, 2 hard), live 15 December 2026
 
-The home page lists every quiz, newest first, and marks the latest one NEW.
+The home page lists every quiz, newest first, and marks the latest one "Baru" (new).
 
 ## How it's built
 
