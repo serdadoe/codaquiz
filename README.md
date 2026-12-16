@@ -22,9 +22,9 @@ A vs B quizzes use their own key table, results table and functions (`ab_key`, `
 
 ## Asli atau AI? quizzes
 
-Each question shows one image. You decide whether it is a real photo (Asli) or AI-made, then pick the clue area that proves it: Tangan & tubuh, Teks & simbol, Cahaya & bayangan, or Latar & pola. The clue question changes with your decision: after AI it asks where the flaw is, after Asli it asks which part best shows the photo is real. You get 1 point for the right decision and 1 more if the clue is one of the key's areas (1 or 2 per image), so 2 points per question.
+Each question shows one image. You decide whether it is a real photo (Asli) or AI-made, then tick the clue areas that prove it (one or more): Tangan & tubuh, Teks & simbol, Cahaya & bayangan, or Latar & pola. The clue question changes with your decision: after AI it asks where the flaw is, after Asli it asks which parts show the photo is real. You get 1 point for the right decision and 1 more if every area you ticked is one of the key's areas (1 or 2 per image). One wrong area means no clue point. Tapping the image opens a full-screen view that zooms with the mouse wheel, pinch, double-tap or the + and − buttons.
 
-Images come from Wikimedia Commons and are public domain or CC0. They are saved in each quiz's `img/` folder with neutral names, so the file name gives nothing away, and the source is shown only after checking. Keys live in `aa_keys` with the functions `aa_key` and `aa_submit`; results share the `ab_results` table. The SQL is in `sql/asli-atau-ai-1.sql`; run it once after `sql/a-vs-b-1.sql`.
+Images come from Wikimedia Commons and are public domain or CC0. They are saved in each quiz's `img/` folder with neutral names (`qN.jpg` at 800px, plus `qN-big.jpg` up to 1600px for the zoom view), so the file name gives nothing away, and the source is shown only after checking. Keys live in `aa_keys` with the functions `aa_key` and `aa_submit`; results share the `ab_results` table. The SQL is in `sql/asli-atau-ai-1.sql`; run it once after `sql/a-vs-b-1.sql`.
 
 ## Quizzes
 

@@ -265,6 +265,25 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 .qimg img{display:block;width:100%;height:auto}
 .qimg .hint,.qimg .credit{margin:10px 4px 2px}
 .credit{font-size:13px;line-height:18px;color:var(--ink2)}
+.opt.chk i{border-radius:5px;display:grid;place-items:center}
+.opt.chk:has(input:checked) i{border:2px solid var(--solid);background:var(--solid)}
+.opt.chk:has(input:checked) i::after{content:"";width:5px;height:10px;border:solid var(--onsolid);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.qimg button.zoomin{display:block;width:100%;padding:0;border:0;border-radius:6px;overflow:hidden;background:var(--raised);cursor:zoom-in;position:relative}
+.qimg button.zoomin:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.qimg .zbadge{position:absolute;right:8px;bottom:8px;width:36px;height:36px;border-radius:8px;background:rgba(19,27,58,.72);color:#fff;display:grid;place-items:center}
+.qimg .zbadge svg{width:20px;height:20px}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(8,10,20,.94);display:flex;flex-direction:column;overscroll-behavior:contain}
+.lb-stage{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.lb-stage.drag{cursor:grabbing}
+.lb-stage img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;-webkit-user-drag:none;pointer-events:none}
+.lb-bar{display:flex;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));color:#E9EAEC;font:500 13px/1.3 var(--body)}
+.lb-bar .lb-hint{flex:1;min-width:0}
+.lb-bar button{min-width:44px;height:44px;padding:0 12px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(255,255,255,.08);color:#fff;font:600 18px/1 var(--body);cursor:pointer}
+.lb-bar button:hover{background:rgba(255,255,255,.18)}
+.lb-bar button:focus-visible{outline:3px solid #BBC1FF;outline-offset:2px}
+.lb-close{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font:400 26px/1 var(--body);cursor:pointer}
+.lb-close:focus-visible{outline:3px solid #BBC1FF;outline-offset:2px}
+@media (max-width:520px){.lb-bar .lb-hint{display:none}}
 </style>
 </head>
 <body>
@@ -319,7 +338,7 @@ var Q=[
 ];
 var KEYS=Q.map(function(){return null;});
 
-function fresh(name){return {screen:"welcome",name:name||"",qi:0,picks:Q.map(function(){return null;}),cats:Q.map(function(){return null;}),checked:Q.map(function(){return false;}),reasons:Q.map(function(){return"";}),copyFallback:false,qStart:null,qMs:Q.map(function(){return 0;}),sub:"idle",checking:false,checkErr:false,boardRows:null,boardState:"idle",boardFallback:false};}
+function fresh(name){return {screen:"welcome",name:name||"",qi:0,picks:Q.map(function(){return null;}),cats:Q.map(function(){return [];}),checked:Q.map(function(){return false;}),reasons:Q.map(function(){return"";}),copyFallback:false,qStart:null,qMs:Q.map(function(){return 0;}),sub:"idle",checking:false,checkErr:false,boardRows:null,boardState:"idle",boardFallback:false};}
 var st=fresh("");
 var app=document.getElementById("app");
 function fmt(ms){var s=Math.floor(ms/1000),m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r;}
@@ -334,6 +353,7 @@ function h(tag,props){
     var v=props[k];
     if(k==="class")e.className=v;
     else if(k==="text")e.textContent=v;
+    else if(k==="html")e.innerHTML=v;
     else if(k.indexOf("on")===0)e.addEventListener(k.slice(2),v);
     else if(k==="checked"){e.checked=!!v;if(v)e.setAttribute("checked","");}
     else if(v!==false&&v!=null)e.setAttribute(k,v===true?"":v);
@@ -348,7 +368,8 @@ function h(tag,props){
 
 function isDone(i){return !!st.checked[i]&&!!KEYS[i];}
 function evalQ(i){
-  var K=KEYS[i],pick=!!K&&st.picks[i]===K.ans,cat=pick&&K.cats.indexOf(st.cats[i])>-1;
+  var K=KEYS[i],pick=!!K&&st.picks[i]===K.ans,sel=st.cats[i]||[],
+      cat=pick&&sel.length>0&&sel.every(function(c){return K.cats.indexOf(c)>-1;});
   return {pick:pick,cat:cat,pts:(pick?1:0)+(cat?1:0)};
 }
 function totals(){
@@ -410,7 +431,7 @@ function getKey(i){
 }
 function submitArgs(t){
   return {p_quiz:QUIZ_NAME,p_name:st.name.trim().slice(0,40),
-    p_picks:st.picks.slice(),p_cats:st.cats.slice(),
+    p_picks:st.picks.slice(),p_cats:st.cats.map(function(a){return a.join(",");}),
     p_time_ms:Math.min(86400000,Math.round(t.ms))};
 }
 function subText(){
@@ -482,10 +503,10 @@ function renderWelcome(){
     h("h1",null,QUIZ_TITLE),
     h("p",{class:"lead"},"Lihat gambarnya, putuskan foto asli atau buatan AI, lalu tunjukkan buktinya. Hati-hati: gambar AI sekarang sering terlihat sangat meyakinkan."),
     h("ol",{class:"steps"},
-      h("li",null,h("b",null,"1"),h("span",null,"Perhatikan gambarnya. Ketuk gambar untuk melihat ukuran penuh.")),
-      h("li",null,h("b",null,"2"),h("span",null,"Pilih Asli atau AI, lalu pilih bagian gambar yang jadi bukti utamamu.")),
+      h("li",null,h("b",null,"1"),h("span",null,"Perhatikan gambarnya. Ketuk gambar untuk memperbesar.")),
+      h("li",null,h("b",null,"2"),h("span",null,"Pilih Asli atau AI, lalu pilih bagian gambar yang jadi buktimu. Boleh lebih dari satu.")),
       h("li",null,h("b",null,"3"),h("span",null,"Tulis alasanmu (wajib, minimal 10 karakter), lalu tekan Cek jawaban.")),
-      h("li",null,h("b",null,"4"),h("span",null,"Skor: 1 poin untuk keputusan tepat, +1 kalau buktinya juga tepat. Maksimal "+(Q.length*2)+"."))),
+      h("li",null,h("b",null,"4"),h("span",null,"Skor: 1 poin untuk keputusan tepat, +1 kalau semua bukti yang kamu pilih tepat. Satu saja bukti yang salah, poin buktinya 0. Maksimal "+(Q.length*2)+"."))),
     form,
     h("div",{class:"actions"},h("a",{class:"btn ghost",href:"#papan-skor"},"Lihat papan skor"),h("a",{class:"btn ghost",href:"../"},"Semua kuis")),
     h("p",{class:"foot"},"CodaLabs · Indonesia AI Expert Hub")));
@@ -493,10 +514,79 @@ function renderWelcome(){
 
 function imgCard(i){
   var q=Q[i],done=isDone(i),K=KEYS[i];
-  var cap=done?h("p",{class:"credit",text:"Sumber: "+K.credit}):h("p",{class:"hint",text:"Ketuk gambar untuk melihat ukuran penuh."});
+  var cap=done?h("p",{class:"credit",text:"Sumber: "+K.credit}):h("p",{class:"hint",text:"Ketuk gambar untuk memperbesar."});
   return h("div",{class:"card qimg"},
-    h("a",{href:q.img,target:"_blank",rel:"noopener"},h("img",{src:q.img,alt:q.alt,width:String(q.w),height:String(q.h),loading:i===0?"eager":"lazy",decoding:"async"})),
+    h("button",{type:"button",class:"zoomin","aria-label":"Perbesar gambar: "+q.alt,onclick:function(){openZoom(i);}},
+      h("img",{src:q.img,alt:q.alt,width:String(q.w),height:String(q.h),loading:i===0?"eager":"lazy",decoding:"async"}),
+      h("span",{class:"zbadge","aria-hidden":"true",html:ZOOM_ICON})),
     cap);
+}
+var ZOOM_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg>';
+var LB=null;
+function closeZoom(){
+  if(!LB)return;var z=LB;LB=null;
+  window.removeEventListener("keydown",z.onKey);window.removeEventListener("resize",z.onResize);
+  z.root.remove();app.inert=false;document.documentElement.style.overflow="";
+  if(z.opener&&document.body.contains(z.opener))z.opener.focus({preventScroll:true});
+}
+function openZoom(i){
+  closeZoom();
+  var q=Q[i],W=0,H=0,fit=1,s=1,tx=0,ty=0,ptrs={},lastD=0,lastM=null,tap={t:0,x:0,y:0},moved=0;
+  var img=h("img",{src:q.img,alt:q.alt,draggable:"false",width:String(q.w),height:String(q.h)});
+  var stage=h("div",{class:"lb-stage"},img);
+  var hi=new Image();hi.onload=function(){if(LB&&img.isConnected)img.src=hi.src;};hi.src=q.img.replace(/\.jpg$/,"-big.jpg");
+  var pct=h("span",{class:"lb-hint",role:"status"});
+  function maxS(){return Math.max(fit*6,2.5);}
+  function clamp(){
+    var w=q.w*s,hh=q.h*s;
+    tx=w<=W?(W-w)/2:Math.min(0,Math.max(W-w,tx));
+    ty=hh<=H?(H-hh)/2:Math.min(0,Math.max(H-hh,ty));
+  }
+  function apply(){clamp();img.style.transform="translate("+tx+"px,"+ty+"px) scale("+s+")";
+    pct.textContent="Zoom "+Math.round(100*s/fit)+"%. Gulir mouse atau cubit untuk zoom, seret untuk menggeser.";}
+  function zoomAt(ns,cx,cy){ns=Math.min(maxS(),Math.max(fit,ns));tx=cx-(cx-tx)*(ns/s);ty=cy-(cy-ty)*(ns/s);s=ns;apply();}
+  function measure(reset){var r=stage.getBoundingClientRect();W=r.width;H=r.height;var nf=Math.min(W/q.w,H/q.h);
+    if(reset||s<nf||Math.abs(s-fit)<1e-6){s=nf;}fit=nf;apply();}
+  function local(e){var r=stage.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
+  function toggleAt(p){if(s>fit*1.05)zoomAt(fit,p.x,p.y);else zoomAt(fit*2.5,p.x,p.y);}
+  stage.addEventListener("wheel",function(e){e.preventDefault();var d=e.deltaY*(e.deltaMode===1?40:e.deltaMode===2?400:1);
+    var p=local(e);zoomAt(s*Math.exp(-d*0.0015),p.x,p.y);},{passive:false});
+  stage.addEventListener("dblclick",function(e){if(e.pointerType==="touch")return;toggleAt(local(e));});
+  stage.addEventListener("pointerdown",function(e){try{stage.setPointerCapture(e.pointerId);}catch(x){}ptrs[e.pointerId]=local(e);moved=0;
+    var ks=Object.keys(ptrs);if(ks.length===2){var a=ptrs[ks[0]],b=ptrs[ks[1]];lastD=Math.hypot(a.x-b.x,a.y-b.y);lastM={x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
+    stage.classList.add("drag");});
+  stage.addEventListener("pointermove",function(e){if(!ptrs[e.pointerId])return;var p=local(e),o=ptrs[e.pointerId];ptrs[e.pointerId]=p;
+    var ks=Object.keys(ptrs);
+    if(ks.length>=2){var a=ptrs[ks[0]],b=ptrs[ks[1]],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+      if(lastD>0){tx+=m.x-lastM.x;ty+=m.y-lastM.y;zoomAt(s*d/lastD,m.x,m.y);}lastD=d;lastM=m;moved+=99;}
+    else{tx+=p.x-o.x;ty+=p.y-o.y;moved+=Math.abs(p.x-o.x)+Math.abs(p.y-o.y);apply();}});
+  function up(e){if(!ptrs[e.pointerId])return;var p=ptrs[e.pointerId];delete ptrs[e.pointerId];lastD=0;
+    if(!Object.keys(ptrs).length){stage.classList.remove("drag");
+      if(e.type==="pointerup"&&e.pointerType!=="mouse"&&moved<10){var now=Date.now();
+        if(now-tap.t<320&&Math.abs(p.x-tap.x)<30&&Math.abs(p.y-tap.y)<30){toggleAt(p);tap.t=0;}else tap={t:now,x:p.x,y:p.y};}}
+    else{var ks=Object.keys(ptrs);lastM=ptrs[ks[0]];}}
+  stage.addEventListener("pointerup",up);stage.addEventListener("pointercancel",up);
+  var btn=function(label,aria,fn){return h("button",{type:"button","aria-label":aria,onclick:fn},label);};
+  var closeB=h("button",{type:"button",class:"lb-close","aria-label":"Tutup gambar",onclick:closeZoom},"\u00d7");
+  var root=h("div",{class:"lb",role:"dialog","aria-modal":"true","aria-label":"Gambar soal "+(i+1)+", bisa diperbesar"},closeB,stage,
+    h("div",{class:"lb-bar"},pct,
+      btn("\u2212","Perkecil",function(){zoomAt(s/1.5,W/2,H/2);}),
+      btn("Pas","Kembali ke ukuran pas layar",function(){measure(true);}),
+      btn("+","Perbesar",function(){zoomAt(s*1.5,W/2,H/2);})));
+  var onKey=function(e){if(e.key==="Escape"){e.preventDefault();closeZoom();}
+    else if(e.key==="+"||e.key==="="){zoomAt(s*1.25,W/2,H/2);}else if(e.key==="-"){zoomAt(s/1.25,W/2,H/2);}
+    else if(e.key==="Tab"){var f=[].slice.call(root.querySelectorAll("button"));var k=f.indexOf(document.activeElement);
+      if(e.shiftKey&&k<=0){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&k===f.length-1){e.preventDefault();f[0].focus();}}};
+  var onResize=function(){measure(false);};
+  LB={root:root,onKey:onKey,onResize:onResize,opener:document.activeElement};
+  document.body.append(root);app.inert=true;document.documentElement.style.overflow="hidden";
+  window.addEventListener("keydown",onKey);window.addEventListener("resize",onResize);
+  measure(true);closeB.focus({preventScroll:true});
+}
+window.addEventListener("hashchange",closeZoom);
+function checkbox(name,value,checked,label,sub,ontoggle){
+  var inp=h("input",{type:"checkbox",name:name,value:value,checked:checked,onchange:function(ev){ontoggle(value,ev.target.checked);}});
+  return h("label",{class:"opt chk"},inp,h("i",{"aria-hidden":"true"}),h("span",null,label,sub?h("small",{text:sub}):null));
 }
 function radio(name,value,checked,label,sub,onpick){
   var inp=h("input",{type:"radio",name:name,value:value,checked:checked,onchange:function(){onpick(value);}});
@@ -508,7 +598,7 @@ function reasonLen(i){return String(st.reasons[i]||"").trim().length;}
 function missing(i){
   var m=[];
   if(!st.picks[i])m.push("pilih Asli atau AI");
-  if(!st.cats[i])m.push("pilih bukti utamanya");
+  if(!(st.cats[i]||[]).length)m.push("pilih minimal satu bukti");
   var n=reasonLen(i);
   if(n<MIN_REASON)m.push(n?"tambah "+(MIN_REASON-n)+" karakter lagi di alasanmu":"tulis alasanmu (minimal "+MIN_REASON+" karakter)");
   return m;
@@ -538,15 +628,18 @@ function doCheck(i){
   });
 }
 
-function catList(K){return K.cats.map(function(c){return CAT[c];}).join(" atau ");}
+function catList(K){return K.cats.map(function(c){return CAT[c];}).join(", ");}
 function feedback(i){
-  var K=KEYS[i],r=evalQ(i),pk=st.picks[i],ct=st.cats[i];
+  var K=KEYS[i],r=evalQ(i),pk=st.picks[i],ct=st.cats[i]||[];
+  var wrong=ct.filter(function(c){return K.cats.indexOf(c)<0;});
+  var catNote=!r.pick?"Poin bukti hanya dihitung kalau keputusanmu tepat. Bukti yang benar: "+catList(K)+".":
+    "Bukti yang benar: "+catList(K)+"."+(r.cat?"":" Yang tidak termasuk: "+wrong.map(function(c){return CAT[c];}).join(", ")+". Satu saja bukti yang salah membuat poin buktinya 0.");
   var rows=[
     h("li",{class:"row "+(r.pick?"hit":"miss")},h("span",{class:"pill",text:r.pick?"Tepat":"Kurang tepat"}),
       h("div",null,h("q",{text:"Pilihanmu: "+ANS[pk]}),h("p",{text:"Kunci: gambar ini "+(K.ans==="ai"?"buatan AI.":"foto asli.")}))),
     h("li",{class:"row "+(r.cat?"hit":r.pick?"miss":"ok")},h("span",{class:"pill",text:r.cat?"Tepat":r.pick?"Kurang tepat":"Tidak dinilai"}),
-      h("div",null,h("q",{text:"Buktimu: "+CAT[ct]}),
-        h("p",{text:r.pick?"Kunci: "+catList(K)+"."+(r.cat?"":" Poin bukti hanya dihitung kalau keputusanmu tepat, dan buktinya harus salah satu dari kunci."):"Poin bukti hanya dihitung kalau keputusanmu tepat. Kunci: "+catList(K)+"."})))
+      h("div",null,h("q",{text:"Buktimu: "+ct.map(function(c){return CAT[c];}).join(", ")}),
+        h("p",{text:catNote})))
   ];
   var tips=[];
   if(!r.pick)tips.push(h("li",null,TIP_TRAP));
@@ -582,9 +675,12 @@ function renderQuiz(){
         h("div",{class:"opts two"},
           radio("pick"+i,"asli",st.picks[i]==="asli","Asli",null,function(v){st.picks[i]=v;render();}),
           radio("pick"+i,"ai",st.picks[i]==="ai","AI",null,function(v){st.picks[i]=v;render();}))),
-      st.picks[i]?h("fieldset",null,h("legend",null,st.picks[i]==="ai"?"Bukti AI-nya di mana?":"Bagian mana yang paling meyakinkan bahwa ini asli?"),
+      st.picks[i]?h("fieldset",null,h("legend",null,st.picks[i]==="ai"?"Bukti AI-nya di mana?":"Bagian mana yang meyakinkan bahwa ini asli?"),
         h("div",{class:"opts"},Object.keys(CAT).map(function(c){
-          return radio("cat"+i,c,st.cats[i]===c,CAT[c],(st.picks[i]==="ai"?CAT_AI:CAT_ASLI)[c],function(v){st.cats[i]=v;onAny();});}))):null,
+          return checkbox("cat"+i,c,st.cats[i].indexOf(c)>-1,CAT[c],(st.picks[i]==="ai"?CAT_AI:CAT_ASLI)[c],function(v,on){
+            var a=st.cats[i].filter(function(x){return x!==v;});if(on)a.push(v);
+            st.cats[i]=Object.keys(CAT).filter(function(x){return a.indexOf(x)>-1;});onAny();});})),
+        h("p",{class:"hint",text:"Boleh pilih lebih dari satu. Satu saja yang salah, poin buktinya 0."})):null,
       h("div",null,h("label",{for:"reason"},"Alasanmu (wajib, minimal "+MIN_REASON+" karakter)"),
         h("textarea",{id:"reason",required:true,"aria-describedby":"readyhint",placeholder:"Apa yang kamu lihat di gambar? Bagian mana yang membuatmu yakin?",oninput:function(ev){st.reasons[i]=ev.target.value;paintCheck();}},st.reasons[i])),
       h("p",{class:"hint",id:"readyhint",role:"status",text:readyMsg(i)}),
