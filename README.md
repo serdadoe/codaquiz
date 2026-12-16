@@ -20,11 +20,18 @@ Each question shows a prompt and two AI responses. You pick the better one, pick
 
 A vs B quizzes use their own key table, results table and functions (`ab_key`, `ab_submit`). The SQL is in `sql/a-vs-b-1.sql`; run it once in the Supabase SQL editor before the quiz goes live.
 
+## Asli atau AI? quizzes
+
+Each question shows one image. You decide whether it is a real photo (Asli) or AI-made, then pick the clue area that proves it: Tangan & tubuh, Teks & simbol, Cahaya & bayangan, or Latar & pola. The clue question changes with your decision: after AI it asks where the flaw is, after Asli it asks which part best shows the photo is real. You get 1 point for the right decision and 1 more if the clue is one of the key's areas (1 or 2 per image), so 2 points per question.
+
+Images come from Wikimedia Commons and are public domain or CC0. They are saved in each quiz's `img/` folder with neutral names, so the file name gives nothing away, and the source is shown only after checking. Keys live in `aa_keys` with the functions `aa_key` and `aa_submit`; results share the `ab_results` table. The SQL is in `sql/asli-atau-ai-1.sql`; run it once after `sql/a-vs-b-1.sql`.
+
 ## Quizzes
 
 - [Domba Nyasar #1](https://serdadoe.github.io/codaquiz/domba-nyasar-1/): 3 questions
 - [Domba Nyasar #2](https://serdadoe.github.io/codaquiz/domba-nyasar-2/): 5 questions
 - [A vs B #1](https://serdadoe.github.io/codaquiz/a-vs-b-1/): 5 questions (1 easy, 2 medium, 2 hard), live 15 December 2026
+- [Asli atau AI? #1](https://serdadoe.github.io/codaquiz/asli-atau-ai-1/): 5 questions (3 easy, 2 medium), live 17 December 2026
 
 The home page lists every quiz, newest first, and marks the latest one "Baru" (new).
 
