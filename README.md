@@ -42,7 +42,7 @@ Each question shows one image. You decide whether it is a real photo (Asli) or m
 
 The question changes with your decision. After AI, it asks where the flaw is. After Asli, it asks which parts show the photo is real.
 
-You get 1 point for the right decision and 1 more if every area you ticked is in the key, so each question is worth 2 points. One wrong area means no point for the evidence.
+You get 1 point for the right decision and 1 more for each area you ticked that is in the key. A question's key has 1 or 2 areas, so it is worth 2 or 3 points. One wrong area means no evidence points for that question.
 
 Tap the image to open it full screen. You can zoom with the mouse wheel, a pinch, a double-tap, or the + and − buttons, and drag to move around.
 

@@ -26,13 +26,13 @@ returns json language sql stable security definer set search_path = public as $$
 $$;
 
 -- 3. Score on the server and save. 1 point for the right Asli/AI decision,
---    +1 when every clue area the player ticked is one of the key's areas (only when the decision is right).
+--    +1 for each ticked clue area that is in the key (only when the decision is right).
 --    Players may tick several areas; p_cats holds one comma-joined string per question, e.g. 'teks,tangan'.
---    One wrong area means 0 for the clue.
+--    One wrong area means 0 clue points for that question. Max per question = 1 + number of key areas.
 create or replace function public.aa_submit(p_quiz text, p_name text, p_picks text[], p_cats text[], p_time_ms int)
 returns json language plpgsql volatile security definer set search_path = public as $$
 declare
-  n int; k record; s int := 0; po int := 0; ro int := 0; nm text; cs text[];
+  n int; k record; s int := 0; po int := 0; ro int := 0; tot int := 0; h int; nm text; cs text[];
 begin
   nm := left(btrim(regexp_replace(coalesce(p_name, ''), '\s+', ' ', 'g')), 40);
   if nm = '' then raise exception 'name required'; end if;
@@ -43,15 +43,19 @@ begin
   end if;
   if p_time_ms is null or p_time_ms < 0 or p_time_ms > 86400000 then raise exception 'bad time'; end if;
   for k in select q, ans, cats from public.aa_keys where quiz = p_quiz order by q loop
+    tot := tot + 1 + cardinality(k.cats);
     if p_picks[k.q + 1] = k.ans then
       s := s + 1; po := po + 1;
       cs := string_to_array(nullif(p_cats[k.q + 1], ''), ',');
-      if cs is not null and cardinality(cs) > 0 and cs <@ k.cats then s := s + 1; ro := ro + 1; end if;
+      if cs is not null and cardinality(cs) > 0 and cs <@ k.cats then
+        select count(distinct c) into h from unnest(cs) as c;
+        s := s + h; ro := ro + h;
+      end if;
     end if;
   end loop;
   insert into public.ab_results (quiz_name, player_name, score, picks_ok, reasons_ok, total, time_ms)
-  values (p_quiz, nm, s, po, ro, n * 2, p_time_ms);
-  return json_build_object('score', s, 'picks_ok', po, 'reasons_ok', ro, 'total', n * 2);
+  values (p_quiz, nm, s, po, ro, tot, p_time_ms);
+  return json_build_object('score', s, 'picks_ok', po, 'reasons_ok', ro, 'total', tot);
 end;
 $$;
 
