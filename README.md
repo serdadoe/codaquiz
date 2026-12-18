@@ -46,7 +46,7 @@ You get 1 point for the right decision and 1 more if every area you ticked is in
 
 Tap the image to open it full screen. You can zoom with the mouse wheel, a pinch, a double-tap, or the + and − buttons, and drag to move around.
 
-The images come from Wikimedia Commons and are public domain or CC0. Each quiz keeps them in its `img/` folder with plain names: `qN.jpg` at 800px and `qN-big.jpg` up to 1600px for the zoom view. The names don't give the answer away, and the image source is shown only after you check.
+The images come from Wikimedia Commons (real photos and some AI images) and StockCake (AI images only) and are public domain or CC0. Each quiz keeps them in its `img/` folder with plain names: `qN.jpg` at 800px and `qN-big.jpg` up to 1600px for the zoom view. The names don't give the answer away, and the image source is shown only after you check.
 
 Keys live in `aa_keys` with the functions `aa_key` and `aa_submit`. Results go into the same `ab_results` table as A vs B. The SQL is in `sql/asli-atau-ai-1.sql`. Run it once, after `sql/a-vs-b-1.sql`.
 
