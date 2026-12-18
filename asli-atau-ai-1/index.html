@@ -148,8 +148,6 @@ h2{font-size:28px;font-weight:800;letter-spacing:-.01em}
 @media (min-width:560px){.actions{grid-template-columns:1fr 1fr}.btn.wide{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.diff{display:inline-block;margin-left:8px;font:700 12px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;padding:6px 9px;border-radius:999px;vertical-align:middle}
-.diff.mudah{background:var(--okbg);color:var(--ok)} .diff.sedang{background:var(--warnbg);color:var(--warn)} .diff.sulit{background:var(--markbg);color:var(--mark)}
 .resp p.t{white-space:pre-line;font-size:17px}
 .resp .lab{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .resp.win{border:2px solid var(--ok)}
@@ -218,7 +216,7 @@ input[type=text]:focus-visible,textarea:focus-visible,.btn:focus-visible,.seg:fo
 .seg[data-state="hit"]{background:var(--okbg);border-color:var(--ok)}
 .seg[data-state="miss"]{background:var(--warnbg);border-color:var(--warn)}
 .seg[data-state="fp"]{background:var(--infobg);border-color:var(--line2)}
-.chip,.pill,.badge,.diff,.tag{text-transform:none;letter-spacing:0;font-weight:600;font-size:13px}
+.chip,.pill,.badge,.tag{text-transform:none;letter-spacing:0;font-weight:600;font-size:13px}
 .chip.time{background:var(--lavsoft);color:var(--blue)}
 .row{border-radius:10px;background:var(--card)}
 .row.ok .pill{background:var(--infobg);color:var(--ink2)}
@@ -233,8 +231,6 @@ input[type=text]:focus-visible,textarea:focus-visible,.btn:focus-visible,.seg:fo
 .tbl td.rk{font-weight:600}
 .tbl tr.top td:first-child{box-shadow:inset 4px 0 0 var(--lav)}
 .link{color:var(--blue)}
-.diff{background:var(--lavsoft);color:var(--blue)}
-.diff.mudah,.diff.sedang,.diff.sulit{background:var(--lavsoft);color:var(--blue)}
 .badge{background:var(--okbg);color:var(--ok)}
 .resp.win{border:2px solid var(--ok)}
 mark.bad{background:var(--warnbg);color:inherit;text-decoration:underline wavy var(--warn) 2px}
@@ -322,19 +318,18 @@ var INFO={
 };
 var TIP_TRAP="Tebakan asli atau AI-mu belum tepat. Jangan memutuskan dari kesan pertama. Cek tangan, tulisan, cahaya, dan latar satu per satu, baru putuskan.";
 var TIP_PERFECT="Keputusan dan buktimu tepat. Pertahankan caramu: periksa bagian-bagian kecil sebelum memutuskan.";
-var DIFF={mudah:"Mudah",sedang:"Sedang",sulit:"Sulit"};
 var ANS={asli:"Asli",ai:"AI"};
 
 var Q=[
- {title:"Penyerahan sertifikat",level:"mudah",img:"img/q1.jpg",w:800,h:800,
+ {title:"Penyerahan sertifikat",img:"img/q1.jpg",w:800,h:800,
   alt:"Seorang remaja memegang sertifikat, dikelilingi beberapa orang berjas yang bertepuk tangan."},
- {title:"Lapak telur di pasar",level:"mudah",img:"img/q2.jpg",w:800,h:492,
+ {title:"Lapak telur di pasar",img:"img/q2.jpg",w:800,h:492,
   alt:"Seorang pria membaca koran di samping keranjang-keranjang telur di sebuah pasar."},
- {title:"Programmer dan telur hias",level:"mudah",img:"img/q3.jpg",w:800,h:772,
+ {title:"Programmer dan telur hias",img:"img/q3.jpg",w:800,h:772,
   alt:"Seorang perempuan berkacamata memegang telur berwarna di depan monitor komputer."},
- {title:"Memotong ikan tuna",level:"sedang",img:"img/q4.jpg",w:800,h:492,
+ {title:"Memotong ikan tuna",img:"img/q4.jpg",w:800,h:492,
   alt:"Seorang penjual perempuan memotong ikan besar di lapak pasar ikan."},
- {title:"Camilan diam-diam",level:"sedang",img:"img/q5.jpg",w:800,h:895,
+ {title:"Camilan diam-diam",img:"img/q5.jpg",w:800,h:895,
   alt:"Seorang perempuan menggigit kue kering di depan rak dapur yang penuh kemasan makanan."}
 ];
 var KEYS=Q.map(function(){return null;});
@@ -497,7 +492,7 @@ function renderWelcome(){
     }},
     h("label",{for:"name"},"Namamu"),input,err,
     h("button",{class:"btn",type:"submit"},"Mulai ("+Q.length+" soal)"),
-    h("p",{class:"note"},"Latihan santai. Ada 3 soal mudah dan 2 sedang. Semua gambar diambil dari Wikimedia Commons dan bebas hak cipta (domain publik atau CC0); sumbernya ditampilkan setelah kamu cek jawaban. Waktu dihitung sejak soal tampil sampai kamu menekan Cek jawaban. Nama, skor, dan waktumu dicatat di papan skor."));
+    h("p",{class:"note"},"Latihan santai, 5 soal. Semua gambar diambil dari Wikimedia Commons dan bebas hak cipta (domain publik atau CC0); sumbernya ditampilkan setelah kamu cek jawaban. Waktu dihitung sejak soal tampil sampai kamu menekan Cek jawaban. Nama, skor, dan waktumu dicatat di papan skor."));
   return h("div",null,topBar(),h("div",{class:"wrap"},
     h("img",{class:"banner",src:BANNER,alt:"CodaLabs, Indonesia AI Expert Hub",width:"720",height:"200"}),
     h("p",{class:"eyebrow"},"CodaQuiz · "+QUIZ_LIVE),
@@ -666,7 +661,7 @@ function renderQuiz(){
   var parts=[
     (i>0)?h("button",{class:"btn ghost back",type:"button",disabled:st.checking,onclick:function(){if(!rev){saveReason();stopTimer(st.qi);st.rv=st.qi-1;}else st.rv=i-1;render();window.scrollTo(0,0);}},"\u2190 Soal sebelumnya"):null,
     rev?h("p",{class:"review",role:"status",text:"Mode tinjau, hanya untuk dilihat. Waktu soal "+(st.qi+1)+" dijeda."}):null,
-    h("div",{class:"qhead"},h("p",{class:"eyebrow"},"Soal "+(i+1),h("span",{class:"diff "+q.level,text:DIFF[q.level]})),h("h2",null,q.title)),
+    h("div",{class:"qhead"},h("p",{class:"eyebrow"},"Soal "+(i+1)),h("h2",null,q.title)),
     imgCard(i)
   ];
   if(!done){
@@ -723,7 +718,7 @@ function renderResult(){
   var focus=weak.slice(0,3).map(function(c){return h("li",null,h("b",{text:CAT[c]+". "}),TIPS[c]);});
   if(t.picks<Q.length)focus.unshift(h("li",null,TIP_TRAP));
   var perQ=h("div",null);
-  Q.forEach(function(q,i){var r=t.per[i];perQ.append(h("div",{class:"qline"},h("span",{text:(i+1)+". "+q.title+" ("+DIFF[q.level]+")"}),
+  Q.forEach(function(q,i){var r=t.per[i];perQ.append(h("div",{class:"qline"},h("span",{text:(i+1)+". "+q.title}),
     h("span",{text:r.pts+"/2 poin · pilihan "+(r.pick?"tepat":"kurang tepat")+(r.pick?", bukti "+(r.cat?"tepat":"kurang tepat"):"")+" · "+fmt(st.qMs[i])})));});
   var subBox=h("div",{class:"stack"},h("p",{id:"subst",role:"status",class:st.sub==="err"?"err":"note",text:subText()}),
     h("button",{id:"subretry",class:"btn ghost",type:"button",hidden:st.sub!=="err",onclick:submitResult},"Kirim lagi"));
