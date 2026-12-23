@@ -259,6 +259,10 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 @media (max-width:520px){.bar-in{flex-wrap:wrap}.prog{order:3;flex:1 0 100%;display:flex;justify-content:space-between;align-items:center;margin:0;text-align:left}.prog .dots{margin-top:0}}
 .btn.back{width:auto;min-height:44px;padding:0 16px;margin-top:16px}
 .review{margin-top:10px;padding:10px 14px;border-radius:8px;background:var(--lavsoft);color:var(--blue);font-weight:600}
+/* Papan skor: gulir di dalam kotak, judul kolom tetap terlihat */
+.boardin .tblwrap{max-height:min(60vh,480px);overflow:auto}
+.boardin .tbl thead th{position:sticky;top:0;z-index:1;box-shadow:inset 0 -1px 0 var(--line)}
+.boardin .tblwrap:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 [data-theme=light]{color-scheme:light}[data-theme=dark]{color-scheme:dark}
 
 </style>
@@ -451,7 +455,7 @@ function loadBoard(quiet){
     .then(function(rows){boardBusy=false;st.boardRows=dedupe(rows);st.boardState="ok";paintBoard();},
           function(){boardBusy=false;if(!quiet||st.boardState!=="ok")st.boardState="err";paintBoard();});
 }
-function paintBoard(){var box=document.getElementById("boardbox");if(box)box.replaceChildren(boardView());}
+function paintBoard(){var box=document.getElementById("boardbox");if(!box)return;var w=box.querySelector(".tblwrap"),y=w?w.scrollTop:0,foc=!!w&&document.activeElement===w;box.replaceChildren(boardView());w=box.querySelector(".tblwrap");if(w){w.scrollTop=y;if(foc)w.focus({preventScroll:true});}}
 function rankOf(rows){var r=0,prev=null;return rows.map(function(x,i){if(!prev||prev.score!==x.score||prev.sec!==x.sec)r=i+1;prev=x;return r;});}
 function boardView(){
   var s=st.boardState;
@@ -465,7 +469,7 @@ function boardView(){
       h("td",{class:"n",text:x.score+"/"+x.total}),h("td",{class:"n",text:x.picks+" / "+x.cats}),h("td",{class:"n",text:fmt(x.sec*1000)})));
   });
   return h("div",{class:"stack"},h("p",{class:"note",text:rows.length+" peserta. P / A = pilihan tepat / alasan utama tepat."}),
-    h("div",{class:"tblwrap"},h("table",{class:"tbl"},
+    h("div",{class:"tblwrap",tabindex:"0",role:"region","aria-label":"Tabel papan skor"},h("table",{class:"tbl"},
       h("thead",null,h("tr",null,h("th",null,"#"),h("th",null,"Nama"),h("th",{class:"n"},"Skor"),h("th",{class:"n"},"P / A"),h("th",{class:"n"},"Waktu"))),tb)));
 }
 setInterval(function(){if(location.hash==="#papan-skor"&&!document.hidden)loadBoard(true);},30000);

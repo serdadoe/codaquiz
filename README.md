@@ -14,7 +14,7 @@ You can go back with "Soal sebelumnya" (previous question) to look at earlier qu
 
 The result screen shows your score, your time, a breakdown by type with tips for each one, and buttons to copy your result for a group chat, start again, open the leaderboard, or go back to all quizzes.
 
-Each quiz has its own leaderboard, ranked by score, with ties broken by time. Every page has a light and dark switch, and your choice is remembered on that device.
+Each quiz has its own leaderboard, ranked by score, with ties broken by time. The table scrolls inside its own box, so the page stays short. Every page has a light and dark switch, and your choice is remembered on that device.
 
 ## Quiz types
 
