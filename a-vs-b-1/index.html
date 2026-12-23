@@ -259,6 +259,11 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 @media (max-width:520px){.bar-in{flex-wrap:wrap}.prog{order:3;flex:1 0 100%;display:flex;justify-content:space-between;align-items:center;margin:0;text-align:left}.prog .dots{margin-top:0}}
 .btn.back{width:auto;min-height:44px;padding:0 16px;margin-top:16px}
 .review{margin-top:10px;padding:10px 14px;border-radius:8px;background:var(--lavsoft);color:var(--blue);font-weight:600}
+/* Header tetap di atas saat halaman digulir */
+html{scroll-padding-top:84px}
+.bar{position:sticky;top:0;z-index:20}
+@media (max-width:520px){html{scroll-padding-top:124px}}
+.boardname{font-size:clamp(30px,8vw,40px);line-height:1.15;margin-bottom:6px}
 /* Papan skor: gulir di dalam kotak, judul kolom tetap terlihat */
 .boardin .tblwrap{max-height:min(60vh,480px);overflow:auto}
 .boardin .tbl thead th{position:sticky;top:0;z-index:1;box-shadow:inset 0 -1px 0 var(--line)}
@@ -488,7 +493,7 @@ function renderWelcome(){
     h("p",{class:"note"},"Latihan santai. Soalnya buatan sendiri, bukan soal asli dari platform mana pun. Ada 1 soal mudah, 2 sedang, dan 2 sulit. Waktu dihitung sejak soal tampil sampai kamu menekan Cek jawaban. Nama, skor, dan waktumu dicatat di papan skor."));
   return h("div",null,topBar(),h("div",{class:"wrap"},
     h("img",{class:"banner",src:BANNER,alt:"CodaLabs, Indonesia AI Expert Hub",width:"720",height:"200"}),
-    h("p",{class:"eyebrow"},"CodaQuiz · "+QUIZ_LIVE),
+    h("p",{class:"eyebrow"},QUIZ_LIVE),
     h("h1",null,QUIZ_TITLE),
     h("p",{class:"lead"},"Dua Respon AI untuk satu prompt. Pilih yang lebih baik, tentukan alasan utamanya, lalu lihat kuncinya. Hati-hati: yang tampak lebih rapi belum tentu benar."),
     h("ol",{class:"steps"},
@@ -699,7 +704,7 @@ function renderBoard(){
   if(st.boardFallback)fb=h("div",{class:"stack"},h("label",{for:"board-copy"},"Salin teks ini secara manual"),
     h("textarea",{id:"board-copy",class:"copybox",readonly:true},boardText(st.boardRows||[])));
   return h("div",null,topBar(true),h("div",{class:"wrap"},
-    h("div",{class:"qhead"},h("p",{class:"eyebrow"},"CodaQuiz · "+QUIZ_TITLE),h("h2",null,"Papan skor")),
+    h("div",{class:"qhead"},h("h1",{class:"boardname"},QUIZ_TITLE),h("h2",null,"Papan skor")),
     h("div",{class:"stack"},
       h("p",{class:"note",style:"font-size:16px"},"Diambil langsung dari database dan diperbarui otomatis. Skor = pilihan tepat + alasan utama tepat. Skor sama diurutkan dari waktu tercepat. Kalau satu nama muncul beberapa kali, hasil terbaiknya yang dipakai."),
       h("div",{id:"boardbox",class:"boardin"},boardView()),
