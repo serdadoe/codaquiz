@@ -26,7 +26,7 @@ The mistakes fall into five types: Fakta (fact), Kriteria (criteria), Aturan pro
 
 Your score is the number of mistakes you found minus your wrong taps, and it never goes below 0.
 
-Keys and results use `quiz_key`, `quiz_submit` and the `quiz_results` table. Their SQL is not in this repo.
+Keys and results use `quiz_key`, `quiz_submit` and the `quiz_results` table. The SQL that creates them is not in this repo. From #3 on, each quiz's keys are in `sql/`, such as `sql/domba-nyasar-3.sql`.
 
 ### A vs B
 
@@ -56,8 +56,10 @@ Keys live in `aa_keys` with the functions `aa_key` and `aa_submit`. Results go i
 - [Domba Nyasar #2](https://serdadoe.github.io/codaquiz/domba-nyasar-2/): 5 questions
 - [A vs B #1](https://serdadoe.github.io/codaquiz/a-vs-b-1/): 5 questions (1 easy, 2 medium, 2 hard), live 15 December 2026
 - [Asli atau AI? #1](https://serdadoe.github.io/codaquiz/asli-atau-ai-1/): 5 questions (3 easy, 2 medium), live 18 December 2026
+- [Domba Nyasar #3](https://serdadoe.github.io/codaquiz/domba-nyasar-3/): 5 questions (2 medium, 3 hard), live 25 December 2026
+- [A vs B #2](https://serdadoe.github.io/codaquiz/a-vs-b-2/): 5 questions (2 medium, 3 hard), live 25 December 2026
 
-The home page lists every quiz, newest first, and marks the latest one "Baru" (new).
+The home page lists every quiz, newest first, and marks the latest ones "Baru" (new). A quiz with a future live date stays hidden until 00:00 WIB on that date, and its page won't start before then. Add `?pratinjau` to its address to try it early without saving a result.
 
 ## How it's built
 
