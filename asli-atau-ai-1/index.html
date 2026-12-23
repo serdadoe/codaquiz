@@ -255,6 +255,10 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 @media (max-width:520px){.bar-in{flex-wrap:wrap}.prog{order:3;flex:1 0 100%;display:flex;justify-content:space-between;align-items:center;margin:0;text-align:left}.prog .dots{margin-top:0}}
 .btn.back{width:auto;min-height:44px;padding:0 16px;margin-top:16px}
 .review{margin-top:10px;padding:10px 14px;border-radius:8px;background:var(--lavsoft);color:var(--blue);font-weight:600}
+/* Papan skor: gulir di dalam kotak, judul kolom tetap terlihat */
+.boardin .tblwrap{max-height:min(60vh,480px);overflow:auto}
+.boardin .tbl thead th{position:sticky;top:0;z-index:1;box-shadow:inset 0 -1px 0 var(--line)}
+.boardin .tblwrap:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 [data-theme=light]{color-scheme:light}[data-theme=dark]{color-scheme:dark}
 
 .qimg{padding:10px}
@@ -317,7 +321,7 @@ var INFO={
   latar:{what:"Benda-benda di belakang objek utama. AI sering mengabaikan detailnya.",ex:"Ikon di layar komputer hanya berupa gumpalan warna."}
 };
 var TIP_TRAP="Tebakan asli atau AI-mu belum tepat. Jangan memutuskan dari kesan pertama. Cek tangan, tulisan, cahaya, dan latar satu per satu, baru putuskan.";
-var TIP_PERFECT="Keputusan dan buktimu tepat. Pertahankan caramu: periksa bagian-bagian kecil sebelum memutuskan.";
+var TIP_PERFECT="Pilihan dan buktimu tepat. Pertahankan caramu: periksa bagian-bagian kecil sebelum memutuskan.";
 var ANS={asli:"Asli",ai:"AI"};
 
 var Q=[
@@ -465,7 +469,7 @@ function loadBoard(quiet){
     .then(function(rows){boardBusy=false;st.boardRows=dedupe(rows);st.boardState="ok";paintBoard();},
           function(){boardBusy=false;if(!quiet||st.boardState!=="ok")st.boardState="err";paintBoard();});
 }
-function paintBoard(){var box=document.getElementById("boardbox");if(box)box.replaceChildren(boardView());}
+function paintBoard(){var box=document.getElementById("boardbox");if(!box)return;var w=box.querySelector(".tblwrap"),y=w?w.scrollTop:0,foc=!!w&&document.activeElement===w;box.replaceChildren(boardView());w=box.querySelector(".tblwrap");if(w){w.scrollTop=y;if(foc)w.focus({preventScroll:true});}}
 function rankOf(rows){var r=0,prev=null;return rows.map(function(x,i){if(!prev||prev.score!==x.score||prev.sec!==x.sec)r=i+1;prev=x;return r;});}
 function boardView(){
   var s=st.boardState;
@@ -478,9 +482,9 @@ function boardView(){
     tb.append(h("tr",{class:rk[i]<=3?"top":""},h("td",{class:"rk",text:String(rk[i])}),h("td",{text:x.name}),
       h("td",{class:"n",text:x.score+"/"+x.total}),h("td",{class:"n",text:x.picks+" / "+x.cats}),h("td",{class:"n",text:fmt(x.sec*1000)})));
   });
-  return h("div",{class:"stack"},h("p",{class:"note",text:rows.length+" peserta. K / B = keputusan tepat / bukti tepat."}),
-    h("div",{class:"tblwrap"},h("table",{class:"tbl"},
-      h("thead",null,h("tr",null,h("th",null,"#"),h("th",null,"Nama"),h("th",{class:"n"},"Skor"),h("th",{class:"n"},"K / B"),h("th",{class:"n"},"Waktu"))),tb)));
+  return h("div",{class:"stack"},h("p",{class:"note",text:rows.length+" peserta. P / B = pilihan tepat / bukti tepat."}),
+    h("div",{class:"tblwrap",tabindex:"0",role:"region","aria-label":"Tabel papan skor"},h("table",{class:"tbl"},
+      h("thead",null,h("tr",null,h("th",null,"#"),h("th",null,"Nama"),h("th",{class:"n"},"Skor"),h("th",{class:"n"},"P / B"),h("th",{class:"n"},"Waktu"))),tb)));
 }
 setInterval(function(){if(location.hash==="#papan-skor"&&!document.hidden)loadBoard(true);},30000);
 
@@ -505,7 +509,7 @@ function renderWelcome(){
       h("li",null,h("b",null,"1"),h("span",null,"Perhatikan gambarnya. Ketuk gambar untuk memperbesar.")),
       h("li",null,h("b",null,"2"),h("span",null,"Pilih Asli atau AI, lalu pilih bagian gambar yang jadi buktimu. Boleh lebih dari satu.")),
       h("li",null,h("b",null,"3"),h("span",null,"Tulis alasanmu (wajib, minimal 10 karakter), lalu tekan Cek jawaban.")),
-      h("li",null,h("b",null,"4"),h("span",null,"Skor: 1 poin untuk keputusan tepat, +1 untuk setiap bukti tepat yang kamu pilih. Satu saja bukti yang salah, poin buktinya 0. Tiap soal punya 1 atau 2 bukti, jadi maksimal 2 atau 3 poin per soal."))),
+      h("li",null,h("b",null,"4"),h("span",null,"Skor: 1 poin untuk pilihan tepat, +1 untuk setiap bukti tepat yang kamu pilih. Satu saja bukti yang salah, poin buktinya 0. Tiap soal punya 1 atau 2 bukti, jadi maksimal 2 atau 3 poin per soal."))),
     form,
     h("div",{class:"actions"},h("a",{class:"btn ghost",href:"#papan-skor"},"Lihat papan skor"),h("a",{class:"btn ghost",href:"../"},"Semua kuis")),
     h("p",{class:"foot"},"CodaLabs · Indonesia AI Expert Hub")));
@@ -631,7 +635,7 @@ function catList(K){return K.cats.map(function(c){return CAT[c];}).join(", ");}
 function feedback(i){
   var K=KEYS[i],r=evalQ(i),pk=st.picks[i],ct=st.cats[i]||[];
   var wrong=ct.filter(function(c){return K.cats.indexOf(c)<0;});
-  var catNote=!r.pick?"Poin bukti hanya dihitung kalau keputusanmu tepat. Bukti yang benar: "+catList(K)+".":
+  var catNote=!r.pick?"Poin bukti hanya dihitung kalau pilihanmu tepat. Bukti yang benar: "+catList(K)+".":
     "Bukti yang benar: "+catList(K)+"."+(r.cat?"":wrong.length?" Yang tidak termasuk: "+wrong.map(function(c){return CAT[c];}).join(", ")+". Satu saja bukti yang salah membuat poin buktinya 0.":" Kamu dapat "+r.cp+" dari "+r.n+" poin bukti.");
   var rows=[
     h("li",{class:"row "+(r.pick?"hit":"miss")},h("span",{class:"pill",text:r.pick?"Tepat":"Kurang tepat"}),
@@ -698,7 +702,7 @@ function renderQuiz(){
 function shareText(t){
   var weak=Object.keys(CAT).filter(function(c){return t.bycat[c].total>t.bycat[c].ok;});
   return ["CodaQuiz – "+QUIZ_TITLE,"Nama: "+st.name,
-    "Skor: "+t.pts+"/"+t.total+" (keputusan tepat "+t.picks+"/"+Q.length+", bukti tepat "+t.cats+"/"+t.catsMax+")",
+    "Skor: "+t.pts+"/"+t.total+" (pilihan tepat "+t.picks+"/"+Q.length+", bukti tepat "+t.cats+"/"+t.catsMax+")",
     "Waktu: "+fmt(t.ms),
     "Per soal: "+t.per.map(function(r,i){return (i+1)+") "+r.pts+"/"+r.max;}).join(" · "),
     "Fokus latihan: "+(weak.length?weak.map(function(c){return CAT[c];}).join(", "):"semua aman")].join("\n");
@@ -706,7 +710,7 @@ function shareText(t){
 function drow(k,v){return h("div",{class:"drow"},h("dt",null,k),h("dd",null,v));}
 function renderResult(){
   var t=totals(),ratio=t.pts/t.total;
-  var head=t.pts===t.total?"Sempurna. Semua keputusan dan buktinya tepat.":
+  var head=t.pts===t.total?"Sempurna. Semua pilihan dan buktinya tepat.":
     ratio>=0.75?"Hampir sempurna.":ratio>=0.4?"Sudah di jalur yang benar.":"Masih banyak yang bisa digali. Coba lagi pelan-pelan.";
   var cats=h("div",{class:"cats"});
   Object.keys(CAT).forEach(function(c){
@@ -749,15 +753,15 @@ function renderResult(){
         h("div",{class:"score"},h("b",{text:t.pts+"/"+t.total}),h("span",null,"skor")),
         h("p",{style:"margin-top:10px;font-weight:600",text:head}),
         h("div",{class:"sec"},h("p",{class:"lab"},"Detail"),
-          h("dl",{class:"detail"},drow("Waktu pengerjaan",fmt(t.ms)),drow("Keputusan tepat",t.picks+" dari "+Q.length),drow("Bukti tepat",t.cats+" dari "+t.catsMax)),
-          h("p",{class:"note",style:"margin-top:8px"},"Skor = 1 poin untuk keputusan tepat, +1 untuk setiap bukti tepat (kalau tidak ada bukti yang salah).")),
+          h("dl",{class:"detail"},drow("Waktu pengerjaan",fmt(t.ms)),drow("Pilihan tepat",t.picks+" dari "+Q.length),drow("Bukti tepat",t.cats+" dari "+t.catsMax)),
+          h("p",{class:"note",style:"margin-top:8px"},"Skor = 1 poin untuk pilihan tepat, +1 untuk setiap bukti tepat (kalau tidak ada bukti yang salah).")),
         h("div",{class:"sec"},h("h3",{class:"lab"},"Bukti per jenis"),
           h("p",{class:"note",style:"margin-bottom:6px"},"Ketuk tiap jenis untuk melihat penjelasan dan contohnya."),cats)),
       h("div",{class:"card"},h("p",{class:"lab"},"Per soal"),perQ),
       focus.length?h("div",{class:"improve"},h("h4",null,"Fokus latihan berikutnya"),h("ul",null,focus)):
         h("div",{class:"improve"},h("h4",null,"Yang perlu dipertahankan"),h("p",null,TIP_PERFECT)),
       subBox,copyMsg,fallback,actions,h("div",{class:"actions"},h("a",{class:"btn ghost",href:"#papan-skor"},"Lihat papan skor"),h("a",{class:"btn ghost",href:"../"},"Semua kuis"))),
-    h("p",{class:"foot"},"Nama, skor, dan waktumu otomatis tercatat di papan skor. Keputusan dan buktimu ikut dikirim untuk dinilai; alasan yang kamu tulis tidak dikirim.")));
+    h("p",{class:"foot"},"Nama, skor, dan waktumu otomatis tercatat di papan skor. Pilihan dan buktimu ikut dikirim untuk dinilai; alasan yang kamu tulis tidak dikirim.")));
 }
 
 function boardText(rows){
@@ -773,7 +777,7 @@ function renderBoard(){
   return h("div",null,topBar(true),h("div",{class:"wrap"},
     h("div",{class:"qhead"},h("p",{class:"eyebrow"},"CodaQuiz · "+QUIZ_TITLE),h("h2",null,"Papan skor")),
     h("div",{class:"stack"},
-      h("p",{class:"note",style:"font-size:16px"},"Diambil langsung dari database dan diperbarui otomatis. Skor = keputusan tepat + bukti tepat. Skor sama diurutkan dari waktu tercepat. Kalau satu nama muncul beberapa kali, hasil terbaiknya yang dipakai."),
+      h("p",{class:"note",style:"font-size:16px"},"Diambil langsung dari database dan diperbarui otomatis. Skor = pilihan tepat + bukti tepat. Skor sama diurutkan dari waktu tercepat. Kalau satu nama muncul beberapa kali, hasil terbaiknya yang dipakai."),
       h("div",{id:"boardbox",class:"boardin"},boardView()),
       msg,fb,
       h("div",{class:"actions"},
