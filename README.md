@@ -56,10 +56,10 @@ Keys live in `aa_keys` with the functions `aa_key` and `aa_submit`. Results go i
 - [Domba Nyasar #2](https://serdadoe.github.io/codaquiz/domba-nyasar-2/): 5 questions
 - [A vs B #1](https://serdadoe.github.io/codaquiz/a-vs-b-1/): 5 questions (1 easy, 2 medium, 2 hard), live 15 December 2026
 - [Asli atau AI? #1](https://serdadoe.github.io/codaquiz/asli-atau-ai-1/): 5 questions (3 easy, 2 medium), live 18 December 2026
-- [Domba Nyasar #3](https://serdadoe.github.io/codaquiz/domba-nyasar-3/): 5 questions (2 medium, 3 hard), live 25 December 2026
-- [A vs B #2](https://serdadoe.github.io/codaquiz/a-vs-b-2/): 5 questions (2 medium, 3 hard), live 25 December 2026
+- [Domba Nyasar #3](https://serdadoe.github.io/codaquiz/domba-nyasar-3/): 5 questions (2 medium, 3 hard), live 24 December 2026, 07:00 WIB
+- [A vs B #2](https://serdadoe.github.io/codaquiz/a-vs-b-2/): 5 questions (2 medium, 3 hard), live 24 December 2026, 07:00 WIB
 
-The home page lists every quiz, newest first, and marks the latest ones "Baru" (new). A quiz with a future live date stays hidden until 00:00 WIB on that date, and its page won't start before then. Add `?pratinjau` to its address to try it early without saving a result.
+The home page lists every quiz, newest first, and marks the latest ones "Baru" (new). A quiz stays hidden until its live date and time (`date` and `jam` in `index.html`, in WIB), and its page won't start before then (`OPEN_AT`). Add `?pratinjau` to its address to try it early without saving a result.
 
 ## How it's built
 

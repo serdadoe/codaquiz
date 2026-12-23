@@ -404,8 +404,8 @@ function topBar(noProg){
 
 var QUIZ_NAME="A_vs_B_2";
 var QUIZ_TITLE="A vs B #2";
-var QUIZ_LIVE="Live 25 Desember 2026";
-var OPEN_AT=Date.UTC(2026,11,24,17); /* 25 Desember 2026 pukul 00.00 WIB */
+var QUIZ_LIVE="Live 24 Desember 2026";
+var OPEN_AT=Date.UTC(2026,11,24,0); /* 24 Desember 2026 pukul 07.00 WIB */
 var PREVIEW=Date.now()<OPEN_AT&&/[?&]pratinjau\b/.test(location.search); /* ?pratinjau: coba sebelum live, hasil tidak dikirim */
 var SB_URL="https://sjdnsotagpulopfzfvvf.supabase.co/rest/v1/";
 var SB_KEY="sb_publishable_PPEKjr7NT8x1rzrWJfhLbw_oIWskUwR";
@@ -487,7 +487,7 @@ function renderWelcome(){
   var form=h("form",{class:"form",novalidate:true,onsubmit:function(ev){
       ev.preventDefault();
       var v=input.value.replace(/\s+/g," ").trim();
-      if(Date.now()<OPEN_AT&&!PREVIEW){err.textContent="Kuis ini dibuka 25 Desember 2026 pukul 00.00 WIB.";return;}
+      if(Date.now()<OPEN_AT&&!PREVIEW){err.textContent="Kuis ini dibuka 24 Desember 2026 pukul 07.00 WIB.";return;}
       if(!v){err.textContent="Isi namamu dulu, ya.";input.focus();return;}
       st=fresh(v);st.screen="quiz";render();window.scrollTo(0,0);
     }},
